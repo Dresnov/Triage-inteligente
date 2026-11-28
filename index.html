@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grupo 1 · Triaje Inteligente y Riesgo Clínico</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --teal: #14b8a6;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    header.hero {
+      background: linear-gradient(135deg, #0f3d3e 0%, #1e293b 65%);
+      border: 1px solid #2dd4bf44;
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #14b8a622;
+      color: #5eead4;
+      border: 1px solid #14b8a655;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.25;
+      color: #f8fafc;
+    }
+    .subtitle {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 15px;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .meta-chip {
+      background: #0f172a99;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .meta-chip a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .meta-chip a:hover { text-decoration: underline; }
+    h2 {
+      font-size: 20px;
+      margin: 32px 0 12px;
+      color: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: #f8fafc;
+    }
+    .card p.desc {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .kv {
+      font-size: 13px;
+      margin: 4px 0;
+      color: #cbd5e1;
+    }
+    .kv code {
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #7dd3fc;
+      font-size: 12px;
+    }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--teal);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .step strong { display: block; color: #f8fafc; font-size: 14px; margin-bottom: 4px; }
+    .step span { font-size: 13px; color: var(--muted); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #0b1220;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .b-red { background: #ef444422; color: #fca5a5; border: 1px solid #ef444455; }
+    .b-amber { background: #f59e0b22; color: #fcd34d; border: 1px solid #f59e0b55; }
+    .b-green { background: #22c55e22; color: #86efac; border: 1px solid #22c55e55; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #33415566;
+    }
+    .bar-row:last-child { border-bottom: none; }
+    .bar-label code { font-size: 13px; color: #e2e8f0; }
+    .track-line {
+      display: grid;
+      grid-template-columns: 32px 1fr 56px;
+      align-items: center;
+      gap: 8px;
+      margin: 3px 0;
+    }
+    .tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .tag.rf { background: #38bdf822; color: #7dd3fc; }
+    .tag.gb { background: #14b8a622; color: #5eead4; }
+    .track {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .fill { height: 100%; border-radius: 999px; }
+    .rf-fill { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    .gb-fill { background: linear-gradient(90deg, #0d9488, #2dd4bf); }
+    .pct { font-size: 12px; color: var(--muted); text-align: right; }
+    .alert-box {
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid;
+      font-size: 13.5px;
+    }
+    .a-red { background: #ef444414; border-color: #ef444455; }
+    .a-amber { background: #f59e0b14; border-color: #f59e0b55; }
+    .a-green { background: #22c55e14; border-color: #22c55e55; }
+    .code-wrap {
+      position: relative;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #162033;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .copy-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #475569; }
+    pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+    footer {
+      margin-top: 40px;
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      .bar-row { grid-template-columns: 1fr; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="pill">Red de Clínicas Salud Integral · Grupo 1</div>
+      <h1>Triaje Inteligente y Riesgo Clínico</h1>
+      <p class="subtitle">
+        Clasificación multiclase simultánea (<code>0 = Alto</code>, <code>1 = Bajo</code>, <code>2 = Medio</code>) con
+        Scikit-Learn (<code>.joblib</code>) y aplicación interactiva en Streamlit (<code>app_grupo1.py</code>).
+      </p>
+      <div class="meta-row">
+        <div class="meta-chip">Repositorio: <a href="https://github.com/Dresnov/Triage-inteligente" target="_blank" rel="noopener">Dresnov/Triage-inteligente</a></div>
+        <div class="meta-chip">App principal: <code>app_grupo1.py</code></div>
+        <div class="meta-chip">Variables de entrada: <code>8</code></div>
+        <div class="meta-chip">Modelos serializados: <code>3 clasificadores + StandardScaler + LabelEncoder</code></div>
+      </div>
+    </header>
+
+    <h2>1. Flujo End-to-End del Proyecto</h2>
+    <div class="pipeline">
+      <div class="step">
+        <strong>Fase 1–2 · Datos clínicos</strong>
+        <span>Cruce SQL de <code>pacientes</code>, <code>historiales_clinicos</code> y <code>citas</code>. Codificación de <code>genero</code> (<code>F→0, M→1</code>) y escalado con <code>StandardScaler</code>.</span>
+      </div>
+      <div class="step">
+        <strong>Fase 3 · Entrenamiento ML</strong>
+        <span>Entrenamiento y exportación en <code>.joblib</code> de <code>LogisticRegression</code>, <code>RandomForestClassifier</code> y <code>GradientBoostingClassifier</code>.</span>
+      </div>
+      <div class="step">
+        <strong>Fase 4 · App Streamlit</strong>
+        <span>Formulario en barra lateral con signos vitales, tarjetas paralelas de predicción con % de certeza y protocolo preventivo.</span>
+      </div>
+      <div class="step">
+        <strong>Fase 5 · Despliegue</strong>
+        <span>Ejecución local con <code>streamlit run app_grupo1.py</code> y preparación de <code>requirements.txt</code> para Streamlit Community Cloud.</span>
+      </div>
+    </div>
+
+    <h2>2. Modelos Entrenados (Artefactos <code>.joblib</code>)</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>LogisticRegression</h3>
+        <p class="desc">Modelo lineal probabilístico multiclase.</p>
+        <div class="kv">Archivo: <code>modelo_LogisticRegression.joblib</code></div>
+        <div class="kv">Hiperparámetros: <code>C=1.0</code>, <code>solver='lbfgs'</code>, <code>max_iter=1000</code></div>
+        <div class="kv">Clases: <code>[0: Alto, 1: Bajo, 2: Medio]</code></div>
+      </div>
+      <div class="card">
+        <h3>RandomForestClassifier</h3>
+        <p class="desc">Ensamble de árboles de decisión en paralelo.</p>
+        <div class="kv">Archivo: <code>modelo_RandomForestClassifier.joblib</code></div>
+        <div class="kv">Hiperparámetros: <code>n_estimators=100</code>, <code>criterion='gini'</code>, <code>random_state=42</code></div>
+        <div class="kv">Clases: <code>[0: Alto, 1: Bajo, 2: Medio]</code></div>
+      </div>
+      <div class="card">
+        <h3>GradientBoostingClassifier</h3>
+        <p class="desc">Ensamble secuencial de árboles por gradiente.</p>
+        <div class="kv">Archivo: <code>modelo_GradientBoostingClassifier.joblib</code></div>
+        <div class="kv">Hiperparámetros: <code>n_estimators=100</code>, <code>learning_rate=0.1</code>, <code>max_depth=3</code></div>
+        <div class="kv">Clases: <code>[0: Alto, 1: Bajo, 2: Medio]</code></div>
+      </div>
+    </div>
+
+    <h2>3. Estadísticas del Escalador e Importancia de Variables</h2>
+    <div class="card" style="margin-bottom: 16px;">
+      <p class="desc" style="margin-bottom: 12px;">
+        Valores extraídos directamente de <code>scaler_grupo1.joblib</code>, <code>modelo_RandomForestClassifier.joblib</code> y <code>modelo_GradientBoostingClassifier.joblib</code>.
+      </p>
+      
+    <div class="bar-row">
+      <div class="bar-label"><code>imc</code></div>
+      <div class="bar-tracks">
+        <div class="track-line">
+          <span class="tag rf">RF</span>
+          <div class="track"><div class="fill rf-fill" style="width: 51.14%"></div></div>
+          <span class="pct">51.14%</span>
+        </div>
+        <div class="track-line">
+          <span class="tag gb">GB</span>
+          <div class="track"><div class="fill gb-fill" style="width: 55.69%"></div></div>
+          <span class="pct">55.69%</span>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="bar-row">
+      <div class="bar-label"><code>presion_sistolica</code></div>
+      <div class="bar-tracks">
+        <div class="track-line">
+          <span class="tag rf">RF</span>
+          <div class="track"><div class="fill rf-fill" style="width: 12.43%"></div></div>
+          <span class="pct">12.43%</span>
+        </div>
+        <div class="track-line">
+          <span class="tag gb">GB</span>
+          <div class="track"><div class="fill gb-fill" style="width: 9.43%"></div></div>
+          <span class="pct">9.43%</span>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="bar-row">
+      <div class="bar-label"><code>nivel_glucosa</code></div>
+      <div class="bar-tracks">
+        <div class="track-line">
+          <span class="tag rf">RF</span>
+          <div class="track"><div class="fill rf-fill" style="width: 10.50%"></div></div>
+          <span class="pct">10.50%</span>
+        </div>
+        <div class="track-line">
+          <span class="tag gb">GB</span>
+          <div class="track"><div class="fill gb-fill" style="width: 9.65%"></div></div>
+          <span class="pct">9.65%</span>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="bar-row">
+      <div class="bar-label"><code>presion_diastolica</code></div>
+      <div class="bar-tracks">
+        <div class="track-line">
+          <span class="tag rf">RF</span>
+          <div class="track"><div class="fill rf-fill" style="width: 9.43%"></div></div>
+          <span class="pct">9.43%</span>
+        </div>
+        <div class="track-line">
+          <span class="tag gb">GB</span>
+          <div class="track"><div class="fill gb-fill" style="width: 4.15%"></div></div>
+          <span class="pct">4.15%</span>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="bar-row">
+      <div class="bar-label"><code>diabetes</code></div>
+      <div class="bar-tracks">
+        <div class="track-line">
+          <span class="tag rf">RF</span>
+          <div class="track"><div class="fill rf-fill" style="width: 7.62%"></div></div>
+          <span class="pct">7.62%</span>
+        </div>
+        <div class="track-line">
+          <span class="tag gb">GB</span>
+          <div class="track"><div class="fill gb-fill" style="width: 9.86%"></div></div>
+          <span class="pct">9.86%</span>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="bar-row">
+      <div class="bar-label"><code>hipertension</code></div>
+      <div class="bar-tracks">
+        <div class="track-line">
+          <span class="tag rf">RF</span>
+          <div class="track"><div class="fill rf-fill" style="width: 5.77%"></div></div>
+          <span class="pct">5.77%</span>
+        </div>
+        <div class="track-line">
+          <span class="tag gb">GB</span>
+          <div class="track"><div class="fill gb-fill" style="width: 11.21%"></div></div>
+          <span class="pct">11.21%</span>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="bar-row">
+      <div class="bar-label"><code>edad</code></div>
+      <div class="bar-tracks">
+        <div class="track-line">
+          <span class="tag rf">RF</span>
+          <div class="track"><div class="fill rf-fill" style="width: 2.60%"></div></div>
+          <span class="pct">2.60%</span>
+        </div>
+        <div class="track-line">
+          <span class="tag gb">GB</span>
+          <div class="track"><div class="fill gb-fill" style="width: 0.01%"></div></div>
+          <span class="pct">0.01%</span>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="bar-row">
+      <div class="bar-label"><code>genero</code></div>
+      <div class="bar-tracks">
+        <div class="track-line">
+          <span class="tag rf">RF</span>
+          <div class="track"><div class="fill rf-fill" style="width: 0.52%"></div></div>
+          <span class="pct">0.52%</span>
+        </div>
+        <div class="track-line">
+          <span class="tag gb">GB</span>
+          <div class="track"><div class="fill gb-fill" style="width: 0.00%"></div></div>
+          <span class="pct">0.00%</span>
+        </div>
+      </div>
+    </div>
+    
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Variable</th>
+          <th>Media (<code>StandardScaler</code>)</th>
+          <th>Desv. Est. (<code>StandardScaler</code>)</th>
+          <th>Importancia RF</th>
+          <th>Importancia GB</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>edad</code></td><td>50.62</td><td>18.93</td><td>2.60%</td><td>0.01%</td></tr>
+<tr><td><code>genero</code></td><td>0.50</td><td>0.50</td><td>0.52%</td><td>0.00%</td></tr>
+<tr><td><code>imc</code></td><td>30.05</td><td>5.10</td><td>51.14%</td><td>55.69%</td></tr>
+<tr><td><code>hipertension</code></td><td>0.33</td><td>0.47</td><td>5.77%</td><td>11.21%</td></tr>
+<tr><td><code>diabetes</code></td><td>0.24</td><td>0.43</td><td>7.62%</td><td>9.86%</td></tr>
+<tr><td><code>presion_sistolica</code></td><td>142.45</td><td>23.83</td><td>12.43%</td><td>9.43%</td></tr>
+<tr><td><code>presion_diastolica</code></td><td>89.56</td><td>13.30</td><td>9.43%</td><td>4.15%</td></tr>
+<tr><td><code>nivel_glucosa</code></td><td>121.20</td><td>53.94</td><td>10.50%</td><td>9.65%</td></tr>
+      </tbody>
+    </table>
+
+    <h2>4. Validación de Inferencia Simultánea y Protocolo Preventivo</h2>
+    <table style="margin-bottom: 16px;">
+      <thead>
+        <tr>
+          <th>Caso clínico evaluado</th>
+          <th>LogisticRegression</th>
+          <th>RandomForest</th>
+          <th>GradientBoosting</th>
+          <th>Alerta activada</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>edad=25, F, IMC=22.0, HTA=0, DB=0, 110/70, gluc=85</code></td>
+          <td>Bajo (100.0%)</td>
+          <td>Bajo (93.0%)</td>
+          <td>Bajo (100.0%)</td>
+          <td><span class="badge b-green">Alerta verde · Bajo</span></td>
+        </tr>
+        <tr>
+          <td><code>edad=50, M, IMC=28.5, HTA=1, DB=0, 140/90, gluc=125</code></td>
+          <td>Medio (99.0%)</td>
+          <td>Medio (87.0%)</td>
+          <td>Medio (100.0%)</td>
+          <td><span class="badge b-amber">Alerta amarilla · Medio</span></td>
+        </tr>
+        <tr>
+          <td><code>edad=75, M, IMC=35.0, HTA=1, DB=1, 180/110, gluc=240</code></td>
+          <td>Alto (99.2%)</td>
+          <td>Alto (95.0%)</td>
+          <td>Alto (99.7%)</td>
+          <td><span class="badge b-red">Alerta roja · Alto</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="grid-3">
+      <div class="alert-box a-red">
+        <strong>Alerta roja (Riesgo Alto)</strong><br />
+        Se activa si <em>al menos un modelo</em> predice <strong>Alto</strong>. Prioriza atención médica inmediata, notificación a enfermería y monitoreo continuo.
+      </div>
+      <div class="alert-box a-amber">
+        <strong>Alerta amarilla (Riesgo Medio)</strong><br />
+        Se activa si ningún modelo predice Alto y <em>al menos uno</em> predice <strong>Medio</strong>. Indica observación prioritaria y revalidación de presión/glucosa.
+      </div>
+      <div class="alert-box a-green">
+        <strong>Alerta verde (Riesgo Bajo)</strong><br />
+        Se activa cuando <em>los 3 modelos</em> coinciden en <strong>Bajo</strong>. Flujo estándar de consulta externa y medidas preventivas.
+      </div>
+    </div>
+
+    <h2>5. Código fuente Python: <code>app_grupo1.py</code></h2>
+    <div class="code-wrap">
+      <div class="code-head">
+        <span><code>app_grupo1.py</code></span>
+        <button class="copy-btn" onclick="copyCode('app-code', this)">Copiar código</button>
+      </div>
+      <pre id="app-code"><code>from pathlib import Path
+
+import joblib
+import pandas as pd
+import streamlit as st
+
+st.set_page_config(
+    page_title=&quot;Triaje inteligente y riesgo clínico&quot;,
+    page_icon=&quot;:material/emergency:&quot;,
+    layout=&quot;wide&quot;,
+)
+
+BASE_DIR = Path(__file__).resolve().parent
+
+MAPEO_RIESGO: dict[int, str] = {
+    0: &quot;Alto&quot;,
+    1: &quot;Bajo&quot;,
+    2: &quot;Medio&quot;,
+}
+
+COLOR_RIESGO: dict[str, str] = {
+    &quot;Alto&quot;: &quot;red&quot;,
+    &quot;Medio&quot;: &quot;orange&quot;,
+    &quot;Bajo&quot;: &quot;green&quot;,
+}
+
+DESCRIPCION_MODELOS: dict[str, tuple[str, str]] = {
+    &quot;LogisticRegression&quot;: (&quot;Regresión Logística&quot;, &quot;Modelo lineal probabilístico&quot;),
+    &quot;RandomForestClassifier&quot;: (&quot;Random Forest&quot;, &quot;Ensamble de árboles en paralelo&quot;),
+    &quot;GradientBoostingClassifier&quot;: (&quot;Gradient Boosting&quot;, &quot;Ensamble secuencial de árboles&quot;),
+}
+
+
+@st.cache_resource
+def cargar_artefactos():
+    &quot;&quot;&quot;Carga los 3 modelos entrenados, el escalador y el codificador de género.&quot;&quot;&quot;
+    modelos = {
+        &quot;LogisticRegression&quot;: joblib.load(BASE_DIR / &quot;modelo_LogisticRegression.joblib&quot;),
+        &quot;RandomForestClassifier&quot;: joblib.load(BASE_DIR / &quot;modelo_RandomForestClassifier.joblib&quot;),
+        &quot;GradientBoostingClassifier&quot;: joblib.load(BASE_DIR / &quot;modelo_GradientBoostingClassifier.joblib&quot;),
+    }
+    scaler = joblib.load(BASE_DIR / &quot;scaler_grupo1.joblib&quot;)
+    le_genero = joblib.load(BASE_DIR / &quot;le_genero_grupo1.joblib&quot;)
+    return modelos, scaler, le_genero
+
+
+modelos, scaler, le_genero = cargar_artefactos()
+opciones_genero = list(le_genero.classes_)
+
+st.title(&quot;Triaje inteligente y riesgo clínico&quot;)
+st.caption(&quot;Red de clínicas Salud Integral · Grupo 1 · Evaluación simultánea con 3 modelos&quot;)
+
+with st.sidebar:
+    st.header(&quot;Signos vitales del paciente&quot;)
+    with st.form(&quot;form_triaje&quot;):
+        edad = st.slider(
+            &quot;Edad (años)&quot;,
+            min_value=1,
+            max_value=110,
+            value=45,
+            step=1,
+            key=&quot;edad&quot;,
+        )
+        genero = st.segmented_control(
+            &quot;Género&quot;,
+            options=opciones_genero,
+            default=&quot;F&quot; if &quot;F&quot; in opciones_genero else opciones_genero[0],
+            width=&quot;stretch&quot;,
+            key=&quot;genero&quot;,
+        )
+        imc = st.number_input(
+            &quot;IMC (kg/m²)&quot;,
+            min_value=10.0,
+            max_value=70.0,
+            value=25.0,
+            step=0.1,
+            format=&quot;%.1f&quot;,
+            key=&quot;imc&quot;,
+        )
+        hipertension = st.checkbox(&quot;Hipertensión&quot;, value=False, key=&quot;hipertension&quot;)
+        diabetes = st.checkbox(&quot;Diabetes&quot;, value=False, key=&quot;diabetes&quot;)
+        presion_sistolica = st.number_input(
+            &quot;Presión sistólica (mmHg)&quot;,
+            min_value=60,
+            max_value=260,
+            value=120,
+            step=1,
+            key=&quot;presion_sistolica&quot;,
+        )
+        presion_diastolica = st.number_input(
+            &quot;Presión diastólica (mmHg)&quot;,
+            min_value=40,
+            max_value=160,
+            value=80,
+            step=1,
+            key=&quot;presion_diastolica&quot;,
+        )
+        nivel_glucosa = st.number_input(
+            &quot;Nivel de glucosa (mg/dL)&quot;,
+            min_value=40.0,
+            max_value=500.0,
+            value=95.0,
+            step=1.0,
+            format=&quot;%.1f&quot;,
+            key=&quot;nivel_glucosa&quot;,
+        )
+        submitted = st.form_submit_button(
+            &quot;Evaluar riesgo clínico&quot;,
+            type=&quot;primary&quot;,
+            icon=&quot;:material/analytics:&quot;,
+            width=&quot;stretch&quot;,
+        )
+
+if genero is None:
+    st.warning(
+        &quot;Seleccione una opción de género (`F` o `M`) en la barra lateral y vuelva a enviar el formulario.&quot;,
+        title=&quot;Género requerido&quot;,
+        icon=&quot;:material/warning:&quot;,
+    )
+    st.stop()
+
+if submitted:
+    st.toast(&quot;Evaluación clínica actualizada con los 3 modelos.&quot;, icon=&quot;:material/check_circle:&quot;)
+
+genero_codificado = int(le_genero.transform([genero])[0])
+columnas_modelo = list(scaler.feature_names_in_)
+
+entrada_df = pd.DataFrame(
+    [
+        {
+            &quot;edad&quot;: edad,
+            &quot;genero&quot;: genero_codificado,
+            &quot;imc&quot;: imc,
+            &quot;hipertension&quot;: int(hipertension),
+            &quot;diabetes&quot;: int(diabetes),
+            &quot;presion_sistolica&quot;: presion_sistolica,
+            &quot;presion_diastolica&quot;: presion_diastolica,
+            &quot;nivel_glucosa&quot;: nivel_glucosa,
+        }
+    ]
+)[columnas_modelo]
+
+entrada_escalada = scaler.transform(entrada_df)
+
+with st.container(border=True):
+    st.subheader(&quot;Resumen del paciente evaluado&quot;)
+    resumen_cols = st.columns(4)
+    resumen_cols[0].metric(&quot;Edad / Género&quot;, f&quot;{edad} años · {genero}&quot;)
+    resumen_cols[1].metric(&quot;Presión arterial&quot;, f&quot;{presion_sistolica}/{presion_diastolica} mmHg&quot;)
+    resumen_cols[2].metric(&quot;Glucosa / IMC&quot;, f&quot;{nivel_glucosa:.1f} mg/dL · {imc:.1f}&quot;)
+    antecedentes = []
+    if hipertension:
+        antecedentes.append(&quot;Hipertensión&quot;)
+    if diabetes:
+        antecedentes.append(&quot;Diabetes&quot;)
+    resumen_cols[3].metric(
+        &quot;Antecedentes&quot;,
+        &quot;, &quot;.join(antecedentes) if antecedentes else &quot;Sin antecedentes&quot;,
+    )
+
+st.subheader(&quot;Predicción simultánea de modelos&quot;)
+
+resultados: list[dict] = []
+for nombre_clave, modelo in modelos.items():
+    pred_codigo = int(modelo.predict(entrada_escalada)[0])
+    probabilidades = modelo.predict_proba(entrada_escalada)[0]
+    clases = [int(c) for c in modelo.classes_]
+
+    prob_por_nivel = {
+        MAPEO_RIESGO[clase]: float(prob) * 100.0
+        for clase, prob in zip(clases, probabilidades)
+    }
+    nivel_predicho = MAPEO_RIESGO[pred_codigo]
+    certeza = prob_por_nivel[nivel_predicho]
+
+    resultados.append(
+        {
+            &quot;clave&quot;: nombre_clave,
+            &quot;nivel&quot;: nivel_predicho,
+            &quot;certeza&quot;: certeza,
+            &quot;probabilidades&quot;: prob_por_nivel,
+        }
+    )
+
+columnas_modelos = st.columns(3)
+for col, resultado in zip(columnas_modelos, resultados):
+    titulo_modelo, subtitulo_modelo = DESCRIPCION_MODELOS[resultado[&quot;clave&quot;]]
+    nivel = resultado[&quot;nivel&quot;]
+    certeza = resultado[&quot;certeza&quot;]
+    color_badge = COLOR_RIESGO[nivel]
+
+    with col.container(border=True, height=&quot;stretch&quot;):
+        st.markdown(f&quot;### {titulo_modelo}&quot;)
+        st.caption(f&quot;{resultado[&#x27;clave&#x27;]} · {subtitulo_modelo}&quot;)
+        st.badge(f&quot;Riesgo {nivel}&quot;, color=color_badge)
+        st.metric(
+            label=&quot;Nivel de riesgo predicho&quot;,
+            value=nivel,
+            delta=f&quot;{certeza:.1f}% de certeza&quot;,
+            delta_color=&quot;off&quot;,
+        )
+        st.divider()
+        st.caption(&quot;Distribución de probabilidades&quot;)
+        for etiqueta in (&quot;Alto&quot;, &quot;Medio&quot;, &quot;Bajo&quot;):
+            valor_pct = resultado[&quot;probabilidades&quot;].get(etiqueta, 0.0)
+            st.progress(
+                min(max(valor_pct / 100.0, 0.0), 1.0),
+                text=f&quot;{etiqueta}: {valor_pct:.1f}%&quot;,
+            )
+
+st.subheader(&quot;Protocolo Preventivo&quot;)
+
+niveles_predichos = [r[&quot;nivel&quot;] for r in resultados]
+modelos_alto = [DESCRIPCION_MODELOS[r[&quot;clave&quot;]][0] for r in resultados if r[&quot;nivel&quot;] == &quot;Alto&quot;]
+modelos_medio = [DESCRIPCION_MODELOS[r[&quot;clave&quot;]][0] for r in resultados if r[&quot;nivel&quot;] == &quot;Medio&quot;]
+
+if &quot;Alto&quot; in niveles_predichos:
+    st.error(
+        (
+            f&quot;Se detectó riesgo **Alto** según: {&#x27;, &#x27;.join(modelos_alto)}.\n\n&quot;
+            &quot;- Activar atención médica inmediata y notificar al equipo de enfermería de turno.\n&quot;
+            &quot;- Asignar prioridad máxima en sala de triaje y realizar monitoreo continuo de signos vitales.\n&quot;
+            &quot;- Verificar presión arterial, glucemia capilar y antecedentes metabólicos de forma urgente.&quot;
+        ),
+        title=&quot;Alerta roja: Atención médica inmediata (Riesgo Alto)&quot;,
+        icon=&quot;:material/emergency:&quot;,
+    )
+elif &quot;Medio&quot; in niveles_predichos:
+    st.warning(
+        (
+            f&quot;Se detectó riesgo **Medio** según: {&#x27;, &#x27;.join(modelos_medio)} (sin predicciones de riesgo Alto).\n\n&quot;
+            &quot;- Ubicar al paciente en observación prioritaria y programar valoración médica pronta.\n&quot;
+            &quot;- Repetir toma de presión arterial y control de glucosa antes de la consulta.\n&quot;
+            &quot;- Reforzar medidas preventivas y seguimiento clínico ambulatorio.&quot;
+        ),
+        title=&quot;Alerta amarilla: Vigilancia prioritaria (Riesgo Medio)&quot;,
+        icon=&quot;:material/warning:&quot;,
+    )
+else:
+    st.success(
+        (
+            &quot;Los 3 modelos coinciden en riesgo **Bajo**.\n\n&quot;
+            &quot;- Continuar con el flujo estándar de consulta externa.\n&quot;
+            &quot;- Brindar recomendaciones preventivas de alimentación, actividad física y control periódico.\n&quot;
+            &quot;- Registrar signos vitales basales en el historial clínico.&quot;
+        ),
+        title=&quot;Alerta verde: Riesgo clínico Bajo&quot;,
+        icon=&quot;:material/check_circle:&quot;,
+    )
+</code></pre>
+    </div>
+
+    <h2>6. Dependencias: <code>requirements.txt</code></h2>
+    <div class="code-wrap">
+      <div class="code-head">
+        <span><code>requirements.txt</code></span>
+        <button class="copy-btn" onclick="copyCode('req-code', this)">Copiar</button>
+      </div>
+      <pre id="req-code"><code>streamlit
+pandas
+numpy
+scikit-learn
+joblib
+sqlalchemy
+psycopg[binary]
+python-dotenv
+</code></pre>
+    </div>
+
+    <footer>
+      Generado a partir de los artefactos reales del proyecto en <code>grupo1_triaje</code> · Repositorio <code>Dresnov/Triage-inteligente</code>
+    </footer>
+  </div>
+
+  <script>
+    function copyCode(id, btn) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const prev = btn.innerText;
+        btn.innerText = "Copiado";
+        setTimeout(() => (btn.innerText = prev), 1500);
+      });
+    }
+  </script>
+</body>
+</html>
